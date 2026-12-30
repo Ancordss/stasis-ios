@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Package tests
+        run: ./Scripts/test-packages.sh
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build app for Simulator
+        run: |
+          xcodebuild -project Stasis.xcodeproj -scheme Stasis \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/stasis-dd" \
+            CODE_SIGNING_ALLOWED=NO build
